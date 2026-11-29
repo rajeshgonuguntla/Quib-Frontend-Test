@@ -17,7 +17,7 @@ export const EDUCATOR_USE_CREATOR_LOGIN_MESSAGE =
   'This Google account is registered as an educator. Please sign in using the creator option (left card).';
 
 const EDUCATOR_NAV_IDS = new Set(['studio', 'my-courses-educator', 'educator-analytics']);
-const ADMIN_NAV_IDS = new Set(['admin-insights']);
+const ADMIN_NAV_IDS = new Set(['admin-insights', 'admin-users']);
 
 export function setSignInIntent(intent: SignInIntent): void {
   localStorage.setItem(SIGN_IN_INTENT_KEY, CREATOR_FLOW_ENABLED ? intent : 'student');

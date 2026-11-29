@@ -152,6 +152,40 @@
   display: none;
 }
 
+.cuib-app .cuib-pro-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px 7px 7px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  box-shadow: var(--shadow);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.cuib-app .cuib-pro-chip:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+}
+
+.cuib-app .cuib-pro-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cuib-app .cuib-pro-chip-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
 .cuib-app .cuib-upgrade-chip {
   display: flex;
   align-items: center;
@@ -518,6 +552,62 @@
   transition: background 0.14s ease, border-color 0.14s ease;
 }
 .cuib-app .settings-btn:hover { background: var(--fill); border-color: var(--ink-faint); }
+.cuib-app .settings-btn--primary { background: var(--accent); border-color: var(--accent); color: #fff; text-decoration: none; }
+.cuib-app .settings-btn--primary:hover { background: var(--accent); border-color: var(--accent); opacity: 0.9; }
+
+.cuib-app .billing-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 14px 16px;
+}
+.cuib-app .billing-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.cuib-app .billing-badge {
+  flex-shrink: 0;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cuib-app .billing-badge--active { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.cuib-app .billing-badge--trial { color: var(--ink); background: var(--fill); border: 1px solid var(--border); }
+.cuib-app .billing-badge--warning { color: #b45309; background: color-mix(in srgb, #f59e0b 16%, transparent); }
+.cuib-app .billing-badge--muted { color: var(--ink-faint); background: var(--fill); }
+.cuib-app .billing-notice {
+  margin-top: 12px;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 12.5px;
+  color: #92400e;
+  background: color-mix(in srgb, #f59e0b 12%, transparent);
+}
+.cuib-app .billing-notice--error { margin: 0 0 12px; color: var(--destructive, #dc2626); background: color-mix(in srgb, #ef4444 10%, transparent); }
+.cuib-app .billing-details { margin: 0; }
+.cuib-app .billing-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+}
+.cuib-app .billing-detail:last-child { border-bottom: none; padding-bottom: 0; }
+.cuib-app .billing-detail dt { color: var(--ink-faint); }
+.cuib-app .billing-detail dd { margin: 0; color: var(--ink); font-weight: 500; overflow-wrap: anywhere; }
+.cuib-app .billing-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; }
+@media (max-width: 480px) {
+  .cuib-app .billing-detail { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+.dark .cuib-app .billing-badge--warning { color: #fbbf24; }
+.dark .cuib-app .billing-notice { color: #fcd34d; }
 .cuib-app .settings-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .cuib-app .settings-link {
   display: block;

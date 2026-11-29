@@ -10,6 +10,7 @@ import {
   PenLine,
   Settings,
   Shield,
+  Users as UsersIcon,
 } from 'lucide-react';
 
 export type NavItem = {
@@ -36,6 +37,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { id: 'review', label: 'Review', path: '/review', icon: <ListChecks size={17} /> },
       { id: 'progress', label: 'Progress', path: '/library?tab=all', icon: <LineChart size={17} /> },
       { id: 'admin-insights', label: 'Platform insights', path: '/admin/insights', icon: <Shield size={17} /> },
+      { id: 'admin-users', label: 'User management', path: '/admin/users', icon: <UsersIcon size={17} /> },
       { id: 'settings', label: 'Settings', path: '/settings', icon: <Settings size={17} /> },
     ],
   },
@@ -85,6 +87,7 @@ export function isNavItemActive(pathname: string, _search: string, id: string, p
   }
   if (id === 'educator-analytics') return pathname.startsWith('/educator-analytics');
   if (id === 'admin-insights') return pathname.startsWith('/admin/insights');
+  if (id === 'admin-users') return pathname.startsWith('/admin/users');
   if (id === 'settings') return pathname.startsWith('/settings');
   if (id === 'upgrade') return pathname.startsWith('/upgrade');
   return pathname === path || pathname === path.split('?')[0];
@@ -113,6 +116,7 @@ const ROUTE_META: Record<string, RouteMeta> = {
   '/educator-courses/published': { title: 'Published courses', section: 'Create', parent: { label: 'Home', path: '/dashboard' } },
   '/educator-analytics': { title: 'Analytics', section: 'Insights', parent: { label: 'Home', path: '/dashboard' } },
   '/admin/insights': { title: 'Platform Insights', section: 'Admin', parent: { label: 'Home', path: '/dashboard' } },
+  '/admin/users': { title: 'User Management', section: 'Admin', parent: { label: 'Home', path: '/dashboard' } },
   '/settings': { title: 'Settings', section: 'Account', parent: { label: 'Home', path: '/dashboard' } },
   '/upgrade': { title: 'Upgrade', section: 'Plan', parent: { label: 'Home', path: '/dashboard' } },
   '/upgrade/success': { title: 'Subscription', section: 'Plan', parent: { label: 'Upgrade', path: '/upgrade' } },

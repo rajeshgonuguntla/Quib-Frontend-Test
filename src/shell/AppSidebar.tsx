@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router';
-import { LogOut, Settings } from 'lucide-react';
+import { Crown, LogOut, Settings } from 'lucide-react';
 import { SidebarNavItem } from '../components/SidebarNavItem';
 import { UserAvatar } from '../components/UserAvatar';
 import {
@@ -9,10 +9,10 @@ import {
   DropdownMenuTrigger,
 } from '../components/ui/dropdown-menu';
 import { EDUCATOR_NAV_GROUPS, NAV_GROUPS, isNavItemActive, type NavItem } from './navConfig';
-import { clearSignInIntent, filterNavGroups, isEducatorExperience, isEducatorAccount } from '../utils/signInIntent';
+import { clearSignInIntent, filterNavGroups, isAdminAccount, isEducatorExperience, isEducatorAccount } from '../utils/signInIntent';
 import { useUserProfile } from '../context/UserProfileContext';
 import { useShell } from './ShellContext';
-import { billingPlanLabel, hidesUpgradeCta } from '../api/billingApi';
+import { billingPlanLabel, hasProAccess, hidesUpgradeCta, proBadgeDetail } from '../api/billingApi';
 import { clearToken } from '../auth';
 import { SIGN_IN_PATH } from '../utils/navigation';
 import { accountRoleLabel, getDisplayName } from '../utils/userDisplay';
@@ -75,7 +75,7 @@ function SidebarAccount({ onNavigate, collapsed }: { onNavigate?: () => void; co
   const { billing } = useShell();
   const displayName = getDisplayName(profile);
   const learner = Boolean(profile) && !isEducatorAccount(profile);
-  const showUpgrade = learner && !(billing && hidesUpgradeCta(billing));
+  const showUpgrade = Boolean(profile) && !isAdminAccount(profile) && !(billing && hidesUpgradeCta(billing));
   const subtitle = learner ? billingPlanLabel(billing, false) : accountRoleLabel(profile);
 
   const go = (path: string) => {
@@ -151,6 +151,51 @@ function SidebarAccount({ onNavigate, collapsed }: { onNavigate?: () => void; co
   );
 }
 
+/** Shown instead of the upgrade chip once the user has Pro; opens their billing settings. */
+function SidebarProBadge({ onNavigate, collapsed }: { onNavigate?: () => void; collapsed?: boolean }) {
+  const navigate = useNavigate();
+  const { profile } = useUserProfile();
+  const { billing } = useShell();
+  if (!profile || isAdminAccount(profile) || !billing || !hasProAccess(billing)) return null;
+
+  const label = billingPlanLabel(billing, false);
+  const detail = proBadgeDetail(billing);
+  const open = () => {
+    navigate('/settings?tab=billing');
+    onNavigate?.();
+  };
+
+  // Collapsed: same footprint as every other nav icon; the accent-coloured crown is the only cue.
+  if (collapsed) {
+    return (
+      <div className="mt-1">
+        <SidebarNavItem
+          item={{
+            id: 'pro-plan',
+            label: detail ? `${label} · ${detail}` : label,
+            icon: <Crown strokeWidth={2} className="text-[var(--accent)]" aria-hidden />,
+          }}
+          active={false}
+          onClick={open}
+          collapsed
+        />
+      </div>
+    );
+  }
+
+  return (
+    <button type="button" onClick={open} aria-label={`${label} — manage billing`} className="cuib-pro-chip mt-3 w-full">
+      <span className="cuib-pro-chip-icon" aria-hidden>
+        <Crown size={14} strokeWidth={2.2} />
+      </span>
+      <span className="flex min-w-0 flex-col text-left">
+        <span className="truncate text-[12.5px] font-semibold text-[var(--ink)]">{label}</span>
+        {detail ? <span className="truncate text-[11px] text-[var(--ink-faint)]">{detail}</span> : null}
+      </span>
+    </button>
+  );
+}
+
 export function AppSidebar({ pathname, search, onNavigate, layout = 'sidebar' }: AppSidebarProps) {
   const { profile } = useUserProfile();
   const { sidebarCollapsed } = useShell();
@@ -221,6 +266,7 @@ export function AppSidebar({ pathname, search, onNavigate, layout = 'sidebar' }:
         style={{ borderTop: '1px solid var(--border)' }}
       >
         <SidebarAccount onNavigate={onNavigate} collapsed={collapsed} />
+        <SidebarProBadge onNavigate={onNavigate} collapsed={collapsed} />
       </div>
     </nav>
   );

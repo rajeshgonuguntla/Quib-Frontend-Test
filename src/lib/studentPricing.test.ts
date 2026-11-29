@@ -15,10 +15,10 @@ describe('studentPricing', () => {
     expect(STUDENT_ADDONS).toHaveLength(3);
   });
 
-  it('maps only monthly and annual to Stripe checkout', () => {
+  it('maps monthly, quarterly, and annual to Stripe checkout', () => {
     expect(studentCheckoutPlan('monthly')).toBe('monthly');
+    expect(studentCheckoutPlan('quarterly')).toBe('quarterly');
     expect(studentCheckoutPlan('annual')).toBe('annual');
-    expect(studentCheckoutPlan('quarterly')).toBeNull();
     expect(studentCheckoutPlan('sprint')).toBeNull();
   });
 });

@@ -39,6 +39,9 @@ const Settings = lazyNamed(() => import('./components/Settings'), 'Settings');
 const Upgrade = lazyNamed(() => import('./components/Upgrade'), 'Upgrade');
 const UpgradeSuccess = lazyNamed(() => import('./components/Upgrade'), 'UpgradeSuccess');
 const AdminInsights = lazyNamed(() => import('./components/AdminInsights'), 'AdminInsights');
+const AdminUsers = lazyNamed(() => import('./components/AdminUsers'), 'AdminUsers');
+const EducatorUpgrade = lazyNamed(() => import('./components/EducatorUpgrade'), 'EducatorUpgrade');
+const EducatorUpgradeSuccess = lazyNamed(() => import('./components/EducatorUpgrade'), 'EducatorUpgradeSuccess');
 const Governments = lazyNamed(() => import('./components/Governments'), 'Governments');
 const EducatorProfile = lazyNamed(() => import('./components/EducatorProfile'), 'EducatorProfile');
 const CourseBuilderFollowupsPage = lazyNamed(
@@ -150,6 +153,7 @@ export default function App() {
                   <Route path="/review" element={<ReviewPage />} />
                   {educatorRoutes()}
                   <Route path="/admin/insights" element={<AdminInsights />} />
+                  <Route path="/admin/users" element={<AdminUsers />} />
                   <Route path="/home" element={<Navigate to="/dashboard" replace />} />
                   <Route path="/educator/:id" element={<EducatorProfile />} />
                   <Route path="/my-quizzes" element={<Navigate to="/library?tab=saved" replace />} />
@@ -159,6 +163,8 @@ export default function App() {
                   <Route path="/settings" element={<Settings />} />
                   <Route path="/upgrade" element={<Upgrade />} />
                   <Route path="/upgrade/success" element={<UpgradeSuccess />} />
+                  <Route path="/educator-upgrade" element={<EducatorUpgrade />} />
+                  <Route path="/educator-upgrade/success" element={<EducatorUpgradeSuccess />} />
                 </Route>
               </Route>
             </Routes>

@@ -1768,7 +1768,7 @@ export function CourseDetails() {
         />
         <div className="flex-1 flex items-center justify-center px-6" style={{ paddingTop: 56 }}>
           {trialExhausted ? (
-            <TrialUpgradePrompt message={error ?? "You've used your 3 free courses. Upgrade to Unlimited to continue."} onBack={handleBack} />
+            <TrialUpgradePrompt message={error ?? "You've used your 3 free courses. Upgrade to Pro to continue."} onBack={handleBack} />
           ) : (
             <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow)]">
               <div className="flex items-start gap-3 mb-5">

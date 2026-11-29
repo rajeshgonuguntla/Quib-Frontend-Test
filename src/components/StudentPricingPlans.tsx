@@ -1,18 +1,27 @@
 import { Check } from 'lucide-react';
 import { BRAND_SUPPORT_EMAIL } from '../brand';
 import {
+  SPRINT_PASS_PRICE,
   STUDENT_ADDONS,
   STUDENT_FREE_FEATURES,
+  STUDENT_PLAN_PRICES,
   STUDENT_PRO_FEATURES,
   STUDENT_SPRINT_FEATURES,
-  type StudentCheckoutPlan,
+  type OneTimeProductId,
+  type StudentPlanId,
 } from '../lib/studentPricing';
+import type { Currency } from '../utils/currency';
 import { Button } from './ui/button';
 
 type Props = {
+  currency: Currency;
   busy?: boolean;
+  /** The user already has Pro: plans and the Sprint Pass are disabled, add-ons stay purchasable. */
   disabled?: boolean;
-  onCheckout?: (plan: StudentCheckoutPlan) => void;
+  /** Only accounts that have never subscribed get the monthly free trial. */
+  monthlyTrialEligible?: boolean;
+  onCheckout?: (plan: StudentPlanId) => void;
+  onOneTimeCheckout?: (product: OneTimeProductId) => void;
   onStayFree?: () => void;
 };
 
@@ -35,13 +44,35 @@ function FeatureList({ items }: { items: readonly string[] }) {
   );
 }
 
-export function StudentPricingPlans({ busy = false, disabled = false, onCheckout, onStayFree }: Props) {
+function price(amount: number, currency: Currency): string {
+  return currency === 'inr' ? `₹${amount.toLocaleString('en-IN')}` : `$${amount}`;
+}
+
+function percentOff(listPrice: number, actualPrice: number): string {
+  const pct = Math.round((1 - actualPrice / listPrice) * 100);
+  return `About ${pct}% off`;
+}
+
+export function StudentPricingPlans({
+  currency,
+  busy = false,
+  disabled = false,
+  monthlyTrialEligible = true,
+  onCheckout,
+  onOneTimeCheckout,
+  onStayFree,
+}: Props) {
   const supportMailto = `mailto:${BRAND_SUPPORT_EMAIL}?subject=${encodeURIComponent('Student plan inquiry')}`;
+  const monthly = STUDENT_PLAN_PRICES.monthly[currency];
+  const quarterly = STUDENT_PLAN_PRICES.quarterly[currency];
+  const annual = STUDENT_PLAN_PRICES.annual[currency];
+  const sprint = SPRINT_PASS_PRICE[currency];
+  const annualMonthlyEquivalent = currency === 'inr' ? Math.round(annual / 12) : (annual / 12).toFixed(2);
 
   return (
     <div className="mx-auto max-w-6xl pb-2 text-left">
       <p className="text-center text-[12px]" style={{ color: 'var(--ink-faint)' }}>
-        Prices include GST for India. Student plans only.
+        {currency === 'inr' ? 'Prices include GST for India.' : 'Student plans, billed in USD.'}
       </p>
 
       <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)_minmax(0,0.9fr)] lg:items-stretch">
@@ -53,10 +84,7 @@ export function StudentPricingPlans({ busy = false, disabled = false, onCheckout
             Free
           </h3>
           <p className="mt-1 text-3xl font-semibold tracking-tight" style={{ color: 'var(--ink)' }}>
-            ₹0
-          </p>
-          <p className="text-sm" style={{ color: 'var(--ink-soft)' }}>
-            $0
+            {price(0, currency)}
           </p>
           <FeatureList items={STUDENT_FREE_FEATURES} />
           <Button
@@ -84,13 +112,10 @@ export function StudentPricingPlans({ busy = false, disabled = false, onCheckout
                 Monthly
               </p>
               <p className="mt-1 text-xl font-semibold" style={{ color: 'var(--ink)' }}>
-                ₹1,000
-              </p>
-              <p className="text-[12px]" style={{ color: 'var(--ink-soft)' }}>
-                $12 a month
+                {price(monthly, currency)}
               </p>
               <p className="mb-3 text-[12px]" style={{ color: 'var(--ink-soft)' }}>
-                7-day free trial
+                {monthlyTrialEligible ? '7-day free trial' : 'Billed monthly'}
               </p>
               <Button
                 type="button"
@@ -99,7 +124,7 @@ export function StudentPricingPlans({ busy = false, disabled = false, onCheckout
                 disabled={busy || disabled}
                 onClick={() => onCheckout?.('monthly')}
               >
-                {busy ? 'Redirecting…' : 'Start 7-day trial'}
+                {busy ? 'Redirecting…' : monthlyTrialEligible ? 'Start 7-day trial' : 'Choose monthly'}
               </Button>
             </div>
             <div className="flex flex-col rounded-lg border p-3" style={{ borderColor: 'var(--border)' }}>
@@ -107,16 +132,19 @@ export function StudentPricingPlans({ busy = false, disabled = false, onCheckout
                 Quarterly
               </p>
               <p className="mt-1 text-xl font-semibold" style={{ color: 'var(--ink)' }}>
-                ₹2,700
-              </p>
-              <p className="text-[12px]" style={{ color: 'var(--ink-soft)' }}>
-                $32 every 3 months
+                {price(quarterly, currency)}
               </p>
               <p className="mb-3 text-[12px]" style={{ color: 'var(--ink-soft)' }}>
-                About 10% off
+                {percentOff(monthly * 3, quarterly)}
               </p>
-              <Button asChild variant="outline" className="mt-auto min-h-11 w-full" disabled={disabled}>
-                <a href={supportMailto}>Ask about Pro</a>
+              <Button
+                type="button"
+                variant="outline"
+                className="mt-auto min-h-11 w-full"
+                disabled={busy || disabled}
+                onClick={() => onCheckout?.('quarterly')}
+              >
+                {busy ? 'Redirecting…' : 'Start Pro'}
               </Button>
             </div>
             <div
@@ -133,19 +161,13 @@ export function StudentPricingPlans({ busy = false, disabled = false, onCheckout
                 Annual
               </p>
               <p className="mt-1 text-xl font-semibold" style={{ color: 'var(--ink)' }}>
-                ₹9,000
+                {price(annual, currency)}
               </p>
               <p className="text-[12px]" style={{ color: 'var(--ink-soft)' }}>
-                $99 a year
+                {price(Number(annualMonthlyEquivalent), currency)} a month
               </p>
-              <p className="text-[12px]" style={{ color: 'var(--ink-soft)' }}>
-                ₹750 a month
-              </p>
-              <p className="text-[12px]" style={{ color: 'var(--ink-soft)' }}>
-                About 25% off
-              </p>
-              <p className="mb-3 mt-2 text-[12px] leading-relaxed" style={{ color: 'var(--ink-soft)' }}>
-                2 full-length mock tests a month, with detailed analysis
+              <p className="mb-3 mt-1 text-[12px]" style={{ color: 'var(--ink-soft)' }}>
+                {percentOff(monthly * 12, annual)}
               </p>
               <Button
                 type="button"
@@ -168,17 +190,20 @@ export function StudentPricingPlans({ busy = false, disabled = false, onCheckout
             Exam Sprint Pass
           </h3>
           <p className="mt-1 text-3xl font-semibold tracking-tight" style={{ color: 'var(--ink)' }}>
-            ₹3,500
-          </p>
-          <p className="text-sm" style={{ color: 'var(--ink-soft)' }}>
-            $40
+            {price(sprint, currency)}
           </p>
           <p className="text-sm" style={{ color: 'var(--ink-soft)' }}>
             One-time, for 90 days
           </p>
           <FeatureList items={STUDENT_SPRINT_FEATURES} />
-          <Button asChild variant="outline" className="mt-auto min-h-11 w-full" disabled={disabled}>
-            <a href={supportMailto}>Get the Sprint Pass</a>
+          <Button
+            type="button"
+            variant="outline"
+            className="mt-auto min-h-11 w-full"
+            disabled={busy || disabled}
+            onClick={() => onOneTimeCheckout?.('sprint_pass')}
+          >
+            {busy ? 'Redirecting…' : 'Get the Sprint Pass'}
           </Button>
         </article>
       </div>
@@ -186,22 +211,34 @@ export function StudentPricingPlans({ busy = false, disabled = false, onCheckout
       <h3 className="mt-10 text-center text-sm font-semibold" style={{ color: 'var(--ink)' }}>
         Add-ons
       </h3>
-      <p className="mt-1 text-center text-[12px]" style={{ color: 'var(--ink-faint)' }}>
-        Priced in Indian rupees.
-      </p>
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
         {STUDENT_ADDONS.map((addon) => (
           <article
             key={addon.title}
-            className="rounded-xl border px-4 py-4"
+            className="flex flex-col rounded-xl border px-4 py-4"
             style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}
           >
             <p className="text-sm font-medium" style={{ color: 'var(--ink)' }}>
               {addon.title}
             </p>
             <p className="mt-1 text-sm" style={{ color: 'var(--ink-soft)' }}>
-              {addon.price}
+              {addon.purchasable ? `${price(addon.price[currency], currency)} ${addon.unit}` : addon.label}
             </p>
+            {addon.purchasable && addon.id ? (
+              <Button
+                type="button"
+                variant="outline"
+                className="mt-3 min-h-9 w-full"
+                disabled={busy}
+                onClick={() => onOneTimeCheckout?.(addon.id as OneTimeProductId)}
+              >
+                {busy ? 'Redirecting…' : 'Buy'}
+              </Button>
+            ) : (
+              <Button asChild variant="outline" className="mt-3 min-h-9 w-full">
+                <a href={supportMailto}>Ask about this</a>
+              </Button>
+            )}
           </article>
         ))}
       </div>
