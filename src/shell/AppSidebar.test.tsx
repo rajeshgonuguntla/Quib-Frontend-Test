@@ -61,10 +61,18 @@ describe('profile based nav', () => {
     expect(screen.queryByText('Progress')).not.toBeInTheDocument();
   });
 
-  it('gives an admin the same creator rail', () => {
+  it('gives an admin the creator rail plus the admin pages', () => {
     profileState.role = 'admin';
     renderSidebar('/educator-courses');
-    expect(navIds()).toEqual(['studio', 'published-courses', 'my-courses-educator']);
+    expect(navIds()).toEqual(['studio', 'published-courses', 'my-courses-educator', 'admin-insights', 'admin-users']);
+    expect(screen.getByText('Admin', { selector: 'p' })).toBeInTheDocument();
+  });
+
+  it('keeps admin pages off an educator rail', () => {
+    profileState.role = 'educator';
+    renderSidebar('/educator-courses');
+    expect(screen.queryByText('Platform insights')).not.toBeInTheDocument();
+    expect(screen.queryByText('User management')).not.toBeInTheDocument();
   });
 
   it('keeps the creator rail for an educator even after a student sign-in', () => {

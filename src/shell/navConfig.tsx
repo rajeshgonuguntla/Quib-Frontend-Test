@@ -61,6 +61,15 @@ export const EDUCATOR_NAV_GROUPS: NavGroup[] = [
   },
 ];
 
+/** Appended to the creator rail for platform admins only. */
+export const ADMIN_NAV_GROUP: NavGroup = {
+  label: 'Admin',
+  items: [
+    { id: 'admin-insights', label: 'Platform insights', path: '/admin/insights', icon: <Shield size={17} /> },
+    { id: 'admin-users', label: 'User management', path: '/admin/users', icon: <UsersIcon size={17} /> },
+  ],
+};
+
 export function isNavItemActive(pathname: string, _search: string, id: string, path: string): boolean {
   if (id === 'home' || id === 'dashboard') return pathname === '/dashboard' || pathname === '/home';
   if (id === 'my-courses') {
