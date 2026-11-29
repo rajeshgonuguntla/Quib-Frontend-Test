@@ -8,7 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '../components/ui/dropdown-menu';
-import { EDUCATOR_NAV_GROUPS, NAV_GROUPS, isNavItemActive, type NavItem } from './navConfig';
+import { ADMIN_NAV_GROUP, EDUCATOR_NAV_GROUPS, NAV_GROUPS, isNavItemActive, type NavGroup, type NavItem } from './navConfig';
 import { clearSignInIntent, filterNavGroups, isAdminAccount, isEducatorExperience, isEducatorAccount } from '../utils/signInIntent';
 import { useUserProfile } from '../context/UserProfileContext';
 import { useShell } from './ShellContext';
@@ -203,16 +203,16 @@ export function AppSidebar({ pathname, search, onNavigate, layout = 'sidebar' }:
   const collapsed = !isDrawer && sidebarCollapsed;
   const studioV2Rail = isEducatorAccount(profile);
   const navGroups = (studioV2Rail
-    ? EDUCATOR_NAV_GROUPS
+    ? [...EDUCATOR_NAV_GROUPS, ...(isAdminAccount(profile) ? [ADMIN_NAV_GROUP] : [])]
     : filterNavGroups(NAV_GROUPS, isEducatorExperience(profile), profile)
   ).filter((group) => group.items.length > 0);
 
   const primaryItems: NavItem[] = [];
-  const createItems: NavItem[] = [];
+  const sections: NavGroup[] = [];
 
   for (const group of navGroups) {
-    if (group.label === 'Create') {
-      createItems.push(...group.items);
+    if (group.label === 'Create' || group.label === 'Admin') {
+      sections.push(group);
       continue;
     }
     for (const item of group.items) {
@@ -235,8 +235,8 @@ export function AppSidebar({ pathname, search, onNavigate, layout = 'sidebar' }:
           onNavigate={onNavigate}
           collapsed={collapsed}
         />
-        {createItems.length > 0 ? (
-          <div className={collapsed ? 'mt-1' : 'mt-5'}>
+        {sections.map((section) => (
+          <div key={section.label} className={collapsed ? 'mt-1' : 'mt-5'}>
             {collapsed ? null : (
               <p
                 className="mb-1 px-2.5 uppercase"
@@ -247,18 +247,18 @@ export function AppSidebar({ pathname, search, onNavigate, layout = 'sidebar' }:
                   color: 'var(--ink-faint)',
                 }}
               >
-                Create
+                {section.label}
               </p>
             )}
             <NavList
-              items={createItems}
+              items={section.items}
               pathname={pathname}
               search={search}
               onNavigate={onNavigate}
               collapsed={collapsed}
             />
           </div>
-        ) : null}
+        ))}
       </div>
 
       <div
