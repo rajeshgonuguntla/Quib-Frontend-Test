@@ -9,7 +9,7 @@ import { ShellProvider } from './ShellContext';
 import { isCourseEditorRoute, isEducatorWorkspaceRoute, isStudioV2Route } from '../utils/editorWorkspace';
 import { cn } from '../components/ui/utils';
 import { useUserProfile } from '../context/UserProfileContext';
-import { isEducatorAccount } from '../utils/signInIntent';
+import { isAdminAccount } from '../utils/signInIntent';
 import { billingPlanLabel, hidesUpgradeCta } from '../api/billingApi';
 import { useShell } from './ShellContext';
 import { resolveUserPlace } from '../utils/userLocation';
@@ -19,7 +19,7 @@ function MobileUpgradeFab() {
   const navigate = useNavigate();
   const { profile } = useUserProfile();
   const { billing } = useShell();
-  if (!profile || isEducatorAccount(profile)) return null;
+  if (!profile || isAdminAccount(profile)) return null;
   if (billing && hidesUpgradeCta(billing)) return null;
 
   return (

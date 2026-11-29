@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Crown } from 'lucide-react';
+import { billingSummary } from '../lib/billingSummary';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useUserProfile } from '../context/UserProfileContext';
 import { isAdminAccount, isEducatorAccount, clearSignInIntent } from '../utils/signInIntent';
@@ -17,10 +19,23 @@ import {
   fetchBillingMe,
   fetchReferrals,
   hidesUpgradeCta,
-  requestAnnualRefund,
+  requestRefund,
+  billingErrorMessage,
+  cancelRazorpaySubscription,
+  hasPaidSubscription,
   type BillingStatus,
   type ReferralStatus,
 } from '../api/billingApi';
+import {
+  createEducatorBillingPortal,
+  fetchEducatorBillingMe,
+  fetchOrganizationMembers,
+  hasActiveEducatorPlan,
+  inviteOrganizationMember,
+  removeOrganizationMember,
+  type EducatorBillingStatus,
+  type OrganizationMember,
+} from '../api/educatorBillingApi';
 
 export function Settings() {
   const navigate = useNavigate();
@@ -93,9 +108,9 @@ export function Settings() {
 
   const displayName = getDisplayName(profile);
   const isAdmin = isAdminAccount(profile);
-  const studioAccount = isEducatorAccount(profile);
+  const isEducator = isEducatorAccount(profile);
   const planLabel = billingPlanLabel(billing, isAdmin);
-  const showUpgrade = !!profile && !studioAccount && !(billing && hidesUpgradeCta(billing));
+  const showUpgrade = !!profile && !isAdmin && !(billing && hidesUpgradeCta(billing));
 
   return (
     <section className="browse-hero">
@@ -174,10 +189,8 @@ export function Settings() {
                 {showUpgrade
                   ? 'Upgrade for unlimited courses and offline downloads'
                   : isAdmin
-                    ? 'Platform admin — Unlimited with no payment restrictions.'
-                    : studioAccount
-                      ? 'Unlimited with no payment restrictions.'
-                      : 'Your plan is active.'}
+                    ? 'Platform admin — Pro with no payment restrictions.'
+                    : 'Your plan is active.'}
               </div>
             </div>
           </div>
@@ -188,6 +201,13 @@ export function Settings() {
           )}
         </div>
       </div>
+
+      {isEducator && (
+        <>
+          <div className="card-divider" />
+          <EducatorPlanSection />
+        </>
+      )}
 
       <div className="card-divider" />
 
@@ -228,30 +248,188 @@ export function Settings() {
           <ReferralsPanel />
         </>
       )}
+      {extra === 'team' && (
+        <>
+          <div className="card-divider" />
+          <TeamPanel />
+        </>
+      )}
     </section>
   );
 }
 
-function fmtDate(iso?: string | null): string {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString();
+function EducatorPlanSection() {
+  const navigate = useNavigate();
+  const [status, setStatus] = useState<EducatorBillingStatus | null>(null);
+
+  useEffect(() => {
+    fetchEducatorBillingMe().then(setStatus).catch(() => undefined);
+  }, []);
+
+  const active = status ? hasActiveEducatorPlan(status) : false;
+  const planLabel = active
+    ? status?.plan === 'educator_institute' ? 'Institute' : 'Educator Pro'
+    : 'No Educator plan';
+
+  return (
+    <div className="settings-section">
+      <div className="settings-section-title">Educator plan</div>
+      <div className="settings-row">
+        <div className="settings-row-left">
+          <div className="settings-row-text">
+            <div className="settings-row-label">{planLabel}</div>
+            <div className="settings-row-sub">
+              {active
+                ? `${status?.seatsUsed ?? 1}/${status?.seatLimit ?? 1} seats used${status?.status ? ` · ${status.status}` : ''}`
+                : 'Upgrade to publish courses with metered per-student billing.'}
+            </div>
+          </div>
+        </div>
+        {active ? (
+          <button type="button" className="settings-btn" onClick={() => navigate('/settings?tab=team')}>
+            Manage team
+          </button>
+        ) : (
+          <button type="button" className="upgrade-fab-cta" onClick={() => navigate('/educator-upgrade')}>
+            Upgrade
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function TeamPanel() {
+  const [status, setStatus] = useState<EducatorBillingStatus | null>(null);
+  const [members, setMembers] = useState<OrganizationMember[] | null>(null);
+  const [inviteEmail, setInviteEmail] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = () => {
+    fetchEducatorBillingMe().then(setStatus).catch(() => undefined);
+    fetchOrganizationMembers().then(setMembers).catch(() => setMembers([]));
+  };
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const manage = async () => {
+    setBusy(true);
+    try {
+      window.location.href = await createEducatorBillingPortal();
+    } catch (err) {
+      setError((err as Error).message || 'Billing portal is unavailable.');
+      setBusy(false);
+    }
+  };
+
+  const invite = async () => {
+    if (!inviteEmail.trim()) return;
+    setBusy(true);
+    setError(null);
+    try {
+      setMembers(await inviteOrganizationMember(inviteEmail.trim()));
+      setInviteEmail('');
+    } catch (err) {
+      setError((err as Error).message || 'Could not invite that teacher.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async (userId: string) => {
+    if (!window.confirm('Remove this teacher from the team?')) return;
+    setBusy(true);
+    setError(null);
+    try {
+      setMembers(await removeOrganizationMember(userId));
+    } catch (err) {
+      setError((err as Error).message || 'Could not remove that teacher.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!status) {
+    return (
+      <div className="settings-section">
+        <div className="settings-section-title">Team</div>
+        <p className="settings-row-sub">Loading…</p>
+      </div>
+    );
+  }
+
+  if (!status.hasOrganization) {
+    return (
+      <div className="settings-section">
+        <div className="settings-section-title">Team</div>
+        <p className="settings-row-sub">
+          Subscribe to an Educator plan to manage your team. <Link to="/educator-upgrade">Upgrade</Link>
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="settings-section">
+      <div className="settings-section-title">Team</div>
+      <p className="settings-row-sub">
+        {members?.length ?? 0}/{status.seatLimit} seats used
+      </p>
+      <div className="settings-row">
+        <button type="button" className="settings-btn" onClick={() => void manage()} disabled={busy}>
+          {busy ? 'Opening…' : 'Manage billing'}
+        </button>
+      </div>
+      {status.isOwner && status.seatLimit > 1 && (
+        <div className="settings-row">
+          <input
+            type="email"
+            placeholder="teacher@school.edu"
+            value={inviteEmail}
+            onChange={(e) => setInviteEmail(e.target.value)}
+          />
+          <button type="button" className="settings-btn" onClick={() => void invite()} disabled={busy}>
+            Invite
+          </button>
+        </div>
+      )}
+      {error && <p className="settings-row-sub">{error}</p>}
+      {members?.map((member) => (
+        <div className="settings-row" key={member.userId}>
+          <div className="settings-row-left">
+            <div className="settings-row-text">
+              <div className="settings-row-label">{member.displayName || member.email || 'Pending'}</div>
+              <div className="settings-row-sub">{member.role}</div>
+            </div>
+          </div>
+          {status.isOwner && member.role !== 'owner' && (
+            <button type="button" className="settings-btn" onClick={() => void remove(member.userId)} disabled={busy}>
+              Remove
+            </button>
+          )}
+        </div>
+      ))}
+    </div>
+  );
 }
 
 function BillingPanel({ onChanged }: { onChanged: () => void }) {
   const { profile } = useUserProfile();
-  const studioAccount = isEducatorAccount(profile);
+  const isAdmin = isAdminAccount(profile);
   const [status, setStatus] = useState<BillingStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [refundMsg, setRefundMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    if (studioAccount) return;
+    if (isAdmin) return;
     fetchBillingMe()
       .then(setStatus)
       .catch(() => setError('Could not load billing status.'));
-  }, [studioAccount]);
+  }, [isAdmin]);
 
   const manage = async () => {
     setBusy(true);
@@ -259,65 +437,125 @@ function BillingPanel({ onChanged }: { onChanged: () => void }) {
     try {
       window.location.href = await createBillingPortal();
     } catch (err) {
-      setError((err as Error).message || 'Billing portal is unavailable.');
+      setError(billingErrorMessage(err, 'Billing portal is unavailable.'));
+      setBusy(false);
+    }
+  };
+
+  // Razorpay has no customer portal, so its plans are cancelled from here (at the end of the paid period).
+  const cancelRazorpay = async () => {
+    const duringTrial = status?.status === 'trialing';
+    const message = duringTrial
+      ? 'Cancel your free trial? Pro ends now and you will not be charged.'
+      : 'Cancel your plan? You keep Pro until the end of the current billing period.';
+    if (!window.confirm(message)) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await cancelRazorpaySubscription();
+      setStatus(await fetchBillingMe());
+      onChanged();
+    } catch (err) {
+      setError((err as Error).message || 'Could not cancel your plan.');
+    } finally {
       setBusy(false);
     }
   };
 
   const refund = async () => {
-    if (!window.confirm('Request a full refund and cancel Unlimited immediately?')) return;
+    if (!window.confirm('Request a full refund? Our team reviews every request, and Pro ends once the refund is issued.')) {
+      return;
+    }
     setBusy(true);
     setRefundMsg(null);
     try {
-      const result = await requestAnnualRefund();
-      if (result.status === 'approved') {
-        setRefundMsg('Refund processed. Unlimited access has ended.');
+      const result = await requestRefund();
+      if (result.status === 'requested') {
+        setRefundMsg('Refund requested. Our team will review it — you keep Pro until the refund is issued.');
         setStatus(await fetchBillingMe());
         onChanged();
       } else {
         setRefundMsg(result.reason || 'Refund declined.');
       }
     } catch (err) {
-      setRefundMsg((err as Error).message || 'Could not submit refund request.');
+      setRefundMsg(billingErrorMessage(err, 'Could not submit refund request.'));
     } finally {
       setBusy(false);
     }
   };
 
+  const summary = status ? billingSummary(status) : null;
+  const subscribed = status ? hasPaidSubscription(status) : false;
+  const canCancelRazorpay = status?.provider === 'razorpay' && subscribed && !status.cancelAtPeriodEnd;
+
   return (
     <div className="settings-section">
       <div className="settings-section-title">Billing</div>
-      {error && <p className="settings-row-sub">{error}</p>}
-      {studioAccount ? (
-        <p className="settings-row-sub">
-          {isAdminAccount(profile)
-            ? 'Platform admin — Unlimited generation with no payment restrictions.'
-            : 'Unlimited generation with no payment restrictions.'}
+      {error && (
+        <p className="billing-notice billing-notice--error" role="alert">
+          {error}
         </p>
-      ) : !status ? (
+      )}
+      {isAdmin ? (
+        <p className="settings-row-sub">Platform admin — full Pro access with no payment needed.</p>
+      ) : !status || !summary ? (
         <p className="settings-row-sub">Loading…</p>
       ) : (
         <>
-          <p className="settings-row-sub">
-            {status.plan === 'annual' ? 'Unlimited Annual' : status.plan === 'monthly' ? 'Unlimited Monthly' : 'None'}
-            {status.status ? ` · ${status.status}` : ''}
-            {status.cancelAtPeriodEnd ? ' · cancels at period end' : ''}
-          </p>
-          <p className="settings-row-sub">Current period ends {fmtDate(status.currentPeriodEnd)}</p>
-          <p className="settings-row-sub">
-            Trial: {status.trialCoursesUsed}/{status.trialLimit} generated courses used
-          </p>
-          <div className="settings-row">
-            <button type="button" className="settings-btn" onClick={() => void manage()} disabled={busy}>
-              {busy ? 'Opening…' : 'Manage billing'}
-            </button>
-            <Link className="settings-btn" to="/upgrade">Change plan</Link>
+          <div className="billing-card">
+            <div className="billing-card-head">
+              <div className="flex min-w-0 items-center gap-2.5">
+                {status.pro && (
+                  <span className="cuib-pro-chip-icon" aria-hidden>
+                    <Crown size={14} strokeWidth={2.2} />
+                  </span>
+                )}
+                <span className="settings-row-label truncate">{summary.title}</span>
+              </div>
+              <span className={`billing-badge billing-badge--${summary.badge.tone}`}>{summary.badge.text}</span>
+            </div>
+            {summary.notice && (
+              <p className="billing-notice" role="status">
+                {summary.notice}
+              </p>
+            )}
+            <dl className="billing-details">
+              {summary.rows.map((row) => (
+                <div key={row.label} className="billing-detail">
+                  <dt>{row.label}</dt>
+                  <dd>{row.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <div className="billing-actions">
+            {!status.pro && (
+              <Link className="settings-btn settings-btn--primary" to="/upgrade">
+                See plans
+              </Link>
+            )}
+            {status.provider === 'stripe' && (
+              <button type="button" className="settings-btn" onClick={() => void manage()} disabled={busy}>
+                {busy ? 'Opening…' : 'Manage billing'}
+              </button>
+            )}
+            {canCancelRazorpay && (
+              <button type="button" className="settings-btn" onClick={() => void cancelRazorpay()} disabled={busy}>
+                {busy ? 'Cancelling…' : status.status === 'trialing' ? 'Cancel free trial' : 'Cancel plan'}
+              </button>
+            )}
             {status.refundEligible && (
               <button type="button" className="settings-btn" onClick={() => void refund()} disabled={busy}>
-                Request 14-day refund
+                Request {status.refundWindowDays || 14}-day refund
               </button>
             )}
           </div>
+          {status.provider === 'stripe' && subscribed && (
+            <p className="settings-row-sub">
+              Manage billing opens Stripe to update your card, change plan, cancel, or download invoices.
+            </p>
+          )}
           {refundMsg && <p className="settings-row-sub">{refundMsg}</p>}
         </>
       )}
@@ -351,7 +589,7 @@ function ReferralsPanel() {
         <p className="settings-row-sub">Loading…</p>
       ) : (
         <>
-          <p className="settings-row-sub">Share your code. You both get one free month of Unlimited (up to 3 months earned).</p>
+          <p className="settings-row-sub">Share your code. You both get one free month of Pro (up to 3 months earned).</p>
           <p className="settings-row-label" style={{ fontFamily: 'var(--mono)' }}>{data.code}</p>
           <button type="button" className="settings-btn" onClick={() => void copy()}>
             {copied ? 'Copied' : 'Copy invite link'}

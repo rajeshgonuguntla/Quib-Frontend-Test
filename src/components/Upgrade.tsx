@@ -1,54 +1,125 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Sparkles } from 'lucide-react';
-import { createUnlimitedCheckout, fetchBillingMe, hasPaidSubscription, isTrialExhausted } from '../api/billingApi';
+import {
+  createOneTimeCheckout,
+  createRazorpayOrder,
+  createRazorpaySubscription,
+  createUnlimitedCheckout,
+  fetchBillingMe,
+  fetchCheckoutFulfilled,
+  hasPaidSubscription,
+  verifyRazorpayOrder,
+  verifyRazorpaySubscription,
+} from '../api/billingApi';
+import { BRAND_ACCENT_DARK, BRAND_NAME } from '../brand';
+import { openRazorpayCheckout, RazorpayCheckoutDismissed } from '../lib/razorpayCheckout';
 import { useUserProfile } from '../context/UserProfileContext';
-import type { StudentCheckoutPlan } from '../lib/studentPricing';
-import { isAdminAccount, isEducatorAccount } from '../utils/signInIntent';
+import type { OneTimeProductId, StudentPlanId } from '../lib/studentPricing';
+import { isAdminAccount } from '../utils/signInIntent';
+import { detectDefaultCurrency } from '../utils/currency';
 import { PageHeader } from '../shell/PageHeader';
 import { StudentPricingPlans } from './StudentPricingPlans';
 import { Button } from './ui/button';
+
+const ONE_TIME_LABELS: Record<OneTimeProductId, string> = {
+  sprint_pass: 'Exam Sprint Pass · 90 days',
+  essay_pack: 'Essay feedback pack · 10 essays',
+  mock_test: 'Extra mock test',
+};
 
 export function Upgrade() {
   const navigate = useNavigate();
   const { profile } = useUserProfile();
   const isAdmin = isAdminAccount(profile);
-  const studioAccount = isEducatorAccount(profile);
   const [searchParams] = useSearchParams();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [alreadyUnlimited, setAlreadyUnlimited] = useState(false);
+  const [monthlyTrialEligible, setMonthlyTrialEligible] = useState(true);
+  const [currency] = useState(detectDefaultCurrency);
   const cancelled = searchParams.get('checkout') === 'cancelled';
 
   useEffect(() => {
-    if (studioAccount) return;
+    if (isAdmin) return;
     let mounted = true;
     fetchBillingMe()
       .then((me) => {
         if (mounted) {
           setAlreadyUnlimited(hasPaidSubscription(me));
+          setMonthlyTrialEligible(me.monthlyTrialEligible ?? true);
         }
       })
       .catch(() => undefined);
     return () => {
       mounted = false;
     };
-  }, [studioAccount]);
+  }, [isAdmin]);
 
-  const subscribe = async (plan: StudentCheckoutPlan) => {
+  const prefill = { name: profile?.displayName ?? undefined, email: profile?.email ?? undefined };
+
+  /** Closing the Razorpay modal isn't an error; anything else is shown to the customer. */
+  const runCheckout = async (checkout: () => Promise<void>) => {
     setBusy(true);
     setError(null);
     try {
-      window.location.href = await createUnlimitedCheckout(plan);
+      await checkout();
     } catch (err) {
-      setError(
-        isTrialExhausted(err)
-          ? 'Checkout is unavailable. Please try again later.'
-          : ((err as Error)?.message || 'Checkout is unavailable. Please try again later.'),
-      );
+      if (!(err instanceof RazorpayCheckoutDismissed)) {
+        setError((err as Error)?.message || 'Checkout is unavailable. Please try again later.');
+      }
       setBusy(false);
     }
   };
+
+  // India pays in INR through Razorpay (opens in place); everyone else pays in USD through Stripe (redirect).
+  const subscribe = (plan: StudentPlanId) =>
+    runCheckout(async () => {
+      if (currency !== 'inr') {
+        window.location.href = await createUnlimitedCheckout(plan, currency);
+        return;
+      }
+      const checkout = await createRazorpaySubscription(plan);
+      const payment = await openRazorpayCheckout({
+        key: checkout.keyId,
+        subscription_id: checkout.subscriptionId,
+        name: BRAND_NAME,
+        description: checkout.trial ? `Pro ${plan} · 7-day free trial` : `Pro ${plan}`,
+        prefill,
+        theme: { color: BRAND_ACCENT_DARK },
+      });
+      await verifyRazorpaySubscription({
+        subscriptionId: checkout.subscriptionId,
+        paymentId: payment.razorpay_payment_id,
+        signature: payment.razorpay_signature,
+      });
+      navigate('/upgrade/success');
+    });
+
+  const subscribeOneTime = (product: OneTimeProductId) =>
+    runCheckout(async () => {
+      if (currency !== 'inr') {
+        window.location.href = await createOneTimeCheckout(product, currency);
+        return;
+      }
+      const order = await createRazorpayOrder(product);
+      const payment = await openRazorpayCheckout({
+        key: order.keyId,
+        order_id: order.orderId,
+        amount: order.amount,
+        currency: order.currency,
+        name: BRAND_NAME,
+        description: ONE_TIME_LABELS[product],
+        prefill,
+        theme: { color: BRAND_ACCENT_DARK },
+      });
+      await verifyRazorpayOrder({
+        orderId: order.orderId,
+        paymentId: payment.razorpay_payment_id,
+        signature: payment.razorpay_signature,
+      });
+      navigate(`/upgrade/success?purchase=${product}&ref=${encodeURIComponent(order.orderId)}`);
+    });
 
   return (
     <div className="mx-auto max-w-6xl">
@@ -66,14 +137,12 @@ export function Upgrade() {
           Checkout was cancelled. You can pick a plan whenever you’re ready.
         </p>
       )}
-      {studioAccount ? (
+      {isAdmin ? (
         <p
           className="mb-4 rounded-md border px-4 py-3 text-sm"
           style={{ borderColor: 'var(--border)', background: 'var(--fill)', color: 'var(--ink)' }}
         >
-          {isAdmin
-            ? 'Platform admin accounts have full access with no payment. Checkout is not required.'
-            : 'This account has full access with no payment. Checkout is not required.'}
+          Platform admin accounts have full access with no payment. Checkout is not required.
         </p>
       ) : alreadyUnlimited ? (
         <p
@@ -92,12 +161,15 @@ export function Upgrade() {
         </p>
       ) : null}
 
-      {studioAccount ? null : (
+      {isAdmin ? null : (
         <>
           <StudentPricingPlans
+            currency={currency}
             busy={busy}
             disabled={alreadyUnlimited}
+            monthlyTrialEligible={monthlyTrialEligible}
             onCheckout={(plan) => void subscribe(plan)}
+            onOneTimeCheckout={(product) => void subscribeOneTime(product)}
             onStayFree={() => navigate('/dashboard')}
           />
 
@@ -108,9 +180,6 @@ export function Upgrade() {
           )}
 
           <div className="mt-8 space-y-2 text-xs" style={{ color: 'var(--ink-faint)' }}>
-            <p>
-              Monthly and annual Pro use checkout. Quarterly and Sprint Pass are arranged through support for now.
-            </p>
             <p>
               By continuing you agree to the{' '}
               <Link to="/terms" className="underline" style={{ color: 'var(--ink-soft)' }}>
@@ -129,38 +198,60 @@ export function Upgrade() {
   );
 }
 
+const PURCHASE_CONFIRMED: Record<OneTimeProductId, string> = {
+  sprint_pass: 'Your Sprint Pass is active.',
+  essay_pack: 'Your essay feedback credits have been added.',
+  mock_test: 'Your mock test credit has been added.',
+};
+
+function isOneTimeProduct(value: string | null): value is OneTimeProductId {
+  return value === 'sprint_pass' || value === 'essay_pack' || value === 'mock_test';
+}
+
 export function UpgradeSuccess() {
   const navigate = useNavigate();
-  const [message, setMessage] = useState('Confirming your subscription…');
+  const [searchParams] = useSearchParams();
+  const purchaseParam = searchParams.get('purchase');
+  const purchase = isOneTimeProduct(purchaseParam) ? purchaseParam : null;
+  // Stripe returns session_id on its redirect; Razorpay purchases pass the order id as ref.
+  const sessionId = searchParams.get('session_id') ?? searchParams.get('ref');
+  const [message, setMessage] = useState(purchase ? 'Confirming your purchase…' : 'Confirming your subscription…');
 
   useEffect(() => {
-    let n = 0;
+    let attempts = 0;
     let cancelled = false;
+    let timer: number | undefined;
+    const isConfirmed = async () => {
+      if (purchase && sessionId) return fetchCheckoutFulfilled(sessionId);
+      const me = await fetchBillingMe();
+      return me.hasUnlimited && !!me.status && ['active', 'trialing', 'past_due'].includes(me.status);
+    };
     const tick = async () => {
       try {
-        const me = await fetchBillingMe();
-        if (cancelled) return;
-        if (me.hasUnlimited && me.status && ['active', 'trialing', 'past_due'].includes(me.status)) {
-          setMessage('Your Student plan is active.');
+        if (await isConfirmed()) {
+          if (!cancelled) setMessage(purchase ? PURCHASE_CONFIRMED[purchase] : 'Your Student plan is active.');
           return;
         }
       } catch {
         /* webhook may still be in flight */
       }
-      n += 1;
-      if (n > 20) {
+      if (cancelled) return;
+      attempts += 1;
+      if (attempts > 20) {
         setMessage(
-          'Payment received — access can take a few seconds. Check Settings → Plan if it isn’t showing yet.',
+          'Payment received — it can take a few minutes to appear (longer for UPI or bank payments). '
+            + 'Check Settings → Billing.',
         );
         return;
       }
-      window.setTimeout(() => void tick(), 1500);
+      timer = window.setTimeout(() => void tick(), 1500);
     };
     void tick();
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
     };
-  }, []);
+  }, [purchase, sessionId]);
 
   return (
     <div className="mx-auto max-w-lg py-8 text-center">
