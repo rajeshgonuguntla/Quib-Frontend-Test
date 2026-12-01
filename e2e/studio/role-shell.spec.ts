@@ -3,6 +3,7 @@ import { test, expect, open, isRef, mockSession } from '../helpers/fixtures';
 
 const LEARNER_NAV = ['home', 'my-courses', 'practice', 'notes', 'review', 'progress'];
 const CREATOR_NAV = ['studio', 'published-courses', 'my-courses-educator'];
+const ADMIN_NAV = [...CREATOR_NAV, 'admin-insights', 'admin-users'];
 const navIds = (page: Page) => page.getByTestId('nav-item').evaluateAll((els) => els.map((el) => el.getAttribute('data-nav-id')));
 
 const screen = (app: string) => ({ pr: 'PR-01', state: 'Role shell', app });
@@ -77,7 +78,7 @@ test.describe('role shell', () => {
     await expect(page).toHaveURL(/\/educator-courses$/);
     await expect(page.getByTestId('app-sidebar')).toBeVisible();
     await expect(page.getByTestId('studio')).toHaveCount(0);
-    await expect.poll(() => navIds(page)).toEqual(CREATOR_NAV);
+    await expect.poll(() => navIds(page)).toEqual(ADMIN_NAV);
   });
 
   test('a missing role stays on the learner dashboard', async ({ page }) => {

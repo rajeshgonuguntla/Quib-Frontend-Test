@@ -27,6 +27,7 @@ const Library = lazyNamed(() => import('./components/Library'), 'Library');
 const MyCourses = lazyNamed(() => import('./components/MyCourses'), 'MyCourses');
 const PracticePage = lazyNamed(() => import('./components/PracticePage'), 'PracticePage');
 const NotesPage = lazyNamed(() => import('./components/NotesPage'), 'NotesPage');
+const CodeWorkspacePage = lazyNamed(() => import('./code/CodeWorkspacePage'), 'CodeWorkspacePage');
 const ReviewPage = lazyNamed(() => import('./components/ReviewPage'), 'ReviewPage');
 const MyCertificates = lazyNamed(() => import('./components/MyCertificates'), 'MyCertificates');
 const QuizSetup = lazyNamed(() => import('./components/QuizSetup'), 'QuizSetup');
@@ -123,6 +124,7 @@ export default function App() {
               </Route>
               <Route path="/verify/:certId" element={<Verification />} />
               <Route path="/governments" element={<Governments />} />
+              <Route path="/code" element={<CodeWorkspacePage />} />
               <Route path="/educators" element={<Navigate to="/" replace />} />
               <Route
                 path="/educator-course-builder"
