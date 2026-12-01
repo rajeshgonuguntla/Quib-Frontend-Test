@@ -8,7 +8,7 @@ const S = {
   learner: { pr: 'PR-01', state: 'Learner (flag on)', app: '/educator-courses' },
 };
 const navIds = (page: Page) => page.getByTestId('nav-item').evaluateAll((els) => els.map((e) => e.getAttribute('data-nav-id')));
-const LEARNER_NAV = ['home', 'my-courses', 'practice', 'notes', 'review', 'progress', 'build'];
+const LEARNER_NAV = ['home', 'my-courses', 'practice', 'notes', 'review', 'progress'];
 const CREATOR_NAV = ['studio', 'published-courses', 'my-courses-educator'];
 const ADMIN_NAV = [...CREATOR_NAV, 'admin-insights', 'admin-users'];
 const LEARNER_HOME = { pr: 'PR-01', state: 'Learner home', app: '/dashboard' };

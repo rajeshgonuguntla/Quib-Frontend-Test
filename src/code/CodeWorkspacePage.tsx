@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Editor, { loader } from '@monaco-editor/react';
 import * as monaco from 'monaco-editor';
-import { Check, ChevronLeft, ChevronRight, Play, Plus, Send, Trash2 } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Moon, Play, Plus, Send, Sun, Trash2 } from 'lucide-react';
 import { useTheme } from '../components/ThemeContext';
 import { Button } from '../components/ui/button';
 import {
@@ -52,7 +52,7 @@ function usePhone(): boolean {
 }
 
 export function CodeWorkspacePage() {
-  const { isDark } = useTheme();
+  const { isDark, toggleTheme } = useTheme();
   const phone = usePhone();
   const [workspace, setWorkspace] = useState<StoredWorkspace>(() => loadWorkspace());
   const [proposal, setProposal] = useState<AssistantEdit[] | null>(null);
@@ -279,9 +279,22 @@ export function CodeWorkspacePage() {
   const runLabel = activeFile?.language === 'python' ? 'Run Python' : 'Run preview';
 
   return (
+    <div className="cuib-app flex min-h-dvh flex-col bg-[var(--bg)] text-[var(--ink)]">
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-3">
+        <p className="text-sm text-[var(--ink-soft)]">Separate from your courses</p>
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className="flex size-11 items-center justify-center rounded-lg text-[var(--ink-soft)]"
+          aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+        >
+          {isDark ? <Sun size={17} /> : <Moon size={17} />}
+        </button>
+      </div>
+      <div className="min-h-0 flex-1 p-3 md:p-4">
     <div
       data-testid="code-workspace"
-      className="flex h-[min(860px,calc(100dvh-8.5rem))] min-h-[520px] flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] max-md:h-[calc(100dvh-6.75rem)] max-md:min-h-0"
+      className="flex h-[calc(100dvh-5.5rem)] min-h-[520px] flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] max-md:h-[calc(100dvh-5rem)] max-md:min-h-0"
     >
       <header className="flex flex-wrap items-center gap-2 border-b border-[var(--border)] px-3 py-2">
         <div className="mr-auto min-w-[140px]">
@@ -375,7 +388,7 @@ export function CodeWorkspacePage() {
           <TemplateList onStart={startTemplate} />
         </div>
       ) : phone ? (
-        <div className="flex min-h-0 flex-1 flex-col pb-16">
+        <div className="flex min-h-0 flex-1 flex-col">
           <div className="grid grid-cols-4 border-b border-[var(--border)]" role="tablist" aria-label="Workspace">
             {([
               ['files', 'Files'],
@@ -596,6 +609,8 @@ export function CodeWorkspacePage() {
           <TemplateList onStart={startTemplate} />
         </DialogContent>
       </Dialog>
+    </div>
+      </div>
     </div>
   );
 }

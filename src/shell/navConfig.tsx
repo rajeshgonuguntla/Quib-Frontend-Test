@@ -4,7 +4,6 @@ import {
   BookOpen,
   GraduationCap,
   Home,
-  Code2,
   LineChart,
   ListChecks,
   Notebook,
@@ -37,7 +36,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { id: 'notes', label: 'Notes', path: '/notes', icon: <Notebook size={17} /> },
       { id: 'review', label: 'Review', path: '/review', icon: <ListChecks size={17} /> },
       { id: 'progress', label: 'Progress', path: '/library?tab=all', icon: <LineChart size={17} /> },
-      { id: 'build', label: 'Build', path: '/code', icon: <Code2 size={17} /> },
       { id: 'admin-insights', label: 'Platform insights', path: '/admin/insights', icon: <Shield size={17} /> },
       { id: 'admin-users', label: 'User management', path: '/admin/users', icon: <UsersIcon size={17} /> },
       { id: 'settings', label: 'Settings', path: '/settings', icon: <Settings size={17} /> },
@@ -86,7 +84,6 @@ export function isNavItemActive(pathname: string, _search: string, id: string, p
   }
   if (id === 'notes') return pathname.startsWith('/notes');
   if (id === 'review') return pathname.startsWith('/review') || pathname.startsWith('/results');
-  if (id === 'build') return pathname.startsWith('/code');
   if (id === 'progress') {
     return pathname.startsWith('/library')
       || pathname.startsWith('/my-quizzes')
@@ -121,7 +118,6 @@ const ROUTE_META: Record<string, RouteMeta> = {
   '/notes': { title: 'Notes', section: 'Learn', parent: { label: 'Home', path: '/dashboard' } },
   '/review': { title: 'Review', section: 'Learn', parent: { label: 'Home', path: '/dashboard' } },
   '/library': { title: 'Progress', section: 'Library', parent: { label: 'Home', path: '/dashboard' } },
-  '/code': { title: 'Build', section: 'Learn', parent: { label: 'Home', path: '/dashboard' } },
   '/my-quizzes': { title: 'Progress', section: 'Library', parent: { label: 'Home', path: '/dashboard' } },
   '/certificates': { title: 'Certificates', section: 'Library', parent: { label: 'Home', path: '/dashboard' } },
   '/educator-studio': { title: 'Cubit Studio', section: 'Create', parent: { label: 'Home', path: '/dashboard' } },

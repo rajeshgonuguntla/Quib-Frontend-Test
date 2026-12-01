@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { test, expect, open, isRef, mockSession } from '../helpers/fixtures';
 
-const LEARNER_NAV = ['home', 'my-courses', 'practice', 'notes', 'review', 'progress', 'build'];
+const LEARNER_NAV = ['home', 'my-courses', 'practice', 'notes', 'review', 'progress'];
 const CREATOR_NAV = ['studio', 'published-courses', 'my-courses-educator'];
 const ADMIN_NAV = [...CREATOR_NAV, 'admin-insights', 'admin-users'];
 const navIds = (page: Page) => page.getByTestId('nav-item').evaluateAll((els) => els.map((el) => el.getAttribute('data-nav-id')));

@@ -124,6 +124,7 @@ export default function App() {
               </Route>
               <Route path="/verify/:certId" element={<Verification />} />
               <Route path="/governments" element={<Governments />} />
+              <Route path="/code" element={<CodeWorkspacePage />} />
               <Route path="/educators" element={<Navigate to="/" replace />} />
               <Route
                 path="/educator-course-builder"
@@ -151,7 +152,6 @@ export default function App() {
                   <Route path="/my-courses" element={<MyCourses />} />
                   <Route path="/practice" element={<PracticePage />} />
                   <Route path="/notes" element={<NotesPage />} />
-                  <Route path="/code" element={<CodeWorkspacePage />} />
                   <Route path="/review" element={<ReviewPage />} />
                   {educatorRoutes()}
                   <Route path="/admin/insights" element={<AdminInsights />} />
