@@ -10,6 +10,7 @@ const S = {
 const navIds = (page: Page) => page.getByTestId('nav-item').evaluateAll((els) => els.map((e) => e.getAttribute('data-nav-id')));
 const LEARNER_NAV = ['home', 'my-courses', 'practice', 'notes', 'review', 'progress'];
 const CREATOR_NAV = ['studio', 'published-courses', 'my-courses-educator'];
+const ADMIN_NAV = [...CREATOR_NAV, 'admin-insights', 'admin-users'];
 const LEARNER_HOME = { pr: 'PR-01', state: 'Learner home', app: '/dashboard' };
 
 test.describe('PR-01 · flag, admin nav and routes', () => {
@@ -21,7 +22,7 @@ test.describe('PR-01 · flag, admin nav and routes', () => {
       expect(await navIds(page)).toEqual(['studio', 'my-courses-educator']);
     } else {
       await expect(page.getByTestId('nav-item').nth(1)).toHaveText('Published courses');
-      expect(await navIds(page)).toEqual(['studio', 'published-courses', 'my-courses-educator']);
+      expect(await navIds(page)).toEqual(ADMIN_NAV);
     }
     await expect(page.getByTestId('nav-item').filter({ hasText: 'Analytics' })).toHaveCount(0);
     await expect(page.getByTestId('nav-item').locator('.badge, [data-testid="nav-badge"]')).toHaveCount(0);
@@ -106,10 +107,10 @@ test.describe('profile based nav', () => {
     }
   });
 
-  test('an admin profile shows the creator rail', async ({ page }) => {
+  test('an admin profile shows the creator rail plus admin pages', async ({ page }) => {
     await mockSession(page, 'admin');
     await open(page, S.courses);
-    await expect.poll(() => navIds(page)).toEqual(CREATOR_NAV);
+    await expect.poll(() => navIds(page)).toEqual(ADMIN_NAV);
     for (const label of ['Home', 'Practice', 'Notes', 'Review', 'Progress']) {
       await expect(page.getByTestId('nav-item').filter({ hasText: label })).toHaveCount(0);
     }
@@ -147,10 +148,10 @@ test.describe('PR-01 · session and API integration', () => {
     await expect((await me).json()).resolves.toMatchObject({ id: 'e2e-user', role: 'admin' });
     expect((await billing).status()).toBe(200);
     expect((await stats).status()).toBe(200);
-    expect(await navIds(page)).toEqual(['studio', 'published-courses', 'my-courses-educator']);
+    expect(await navIds(page)).toEqual(ADMIN_NAV);
   });
 
-  test('an educator profile from /api/users/me sees the same rail as an admin', async ({ page }) => {
+  test('an educator profile from /api/users/me sees the creator rail', async ({ page }) => {
     const me = page.waitForResponse((res) => new URL(res.url()).pathname === '/api/users/me');
     await mockSession(page, 'educator');
     await open(page, S.courses);
