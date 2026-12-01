@@ -43,6 +43,8 @@ describe('learner left nav', () => {
     expect(isNavItemActive('/review', '', 'review', '/review')).toBe(true);
     expect(isNavItemActive('/results/1', '', 'review', '/review')).toBe(true);
     expect(isNavItemActive('/library', '?tab=all', 'progress', '/library?tab=all')).toBe(true);
+    expect(isNavItemActive('/code', '', 'build', '/code')).toBe(true);
+    expect(isNavItemActive('/dashboard', '', 'build', '/code')).toBe(false);
     expect(isNavItemActive('/my-courses', '', 'progress', '/library?tab=all')).toBe(false);
   });
 
@@ -50,6 +52,11 @@ describe('learner left nav', () => {
     expect(getRouteMeta('/course-details/abc').parent).toEqual({
       label: 'My courses',
       path: '/my-courses',
+    });
+    expect(getRouteMeta('/code')).toEqual({
+      title: 'Build',
+      section: 'Learn',
+      parent: { label: 'Home', path: '/dashboard' },
     });
   });
 });
