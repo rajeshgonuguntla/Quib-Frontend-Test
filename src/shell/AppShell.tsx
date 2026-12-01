@@ -6,6 +6,7 @@ import { AppSidebar } from './AppSidebar';
 import { AppTopbar } from './AppTopbar';
 import { PageTransition } from './motion';
 import { ShellProvider } from './ShellContext';
+import { isCodeWorkspaceRoute } from '../code/route';
 import { isCourseEditorRoute, isEducatorWorkspaceRoute, isStudioV2Route } from '../utils/editorWorkspace';
 import { cn } from '../components/ui/utils';
 import { useUserProfile } from '../context/UserProfileContext';
@@ -53,6 +54,7 @@ function AppShellLayout() {
   const { profile } = useUserProfile();
   const educatorWorkspace = isEducatorWorkspaceRoute(location.pathname);
   const courseEditor = isCourseEditorRoute(location.pathname);
+  const codeWorkspace = isCodeWorkspaceRoute(location.pathname);
 
   if (courseEditor || isStudioV2Route(location.pathname, profile)) {
     return (
@@ -65,7 +67,7 @@ function AppShellLayout() {
   }
 
   return (
-    <div className="cuib-app min-h-screen">
+    <div className={cn('cuib-app min-h-screen', codeWorkspace && 'cuib-app--code')}>
       <header className="cuib-topnav sticky top-0 z-50" data-testid="app-topbar">
         <AppTopbar />
       </header>
@@ -73,6 +75,7 @@ function AppShellLayout() {
       <div
         className={cn(
           'cuib-shell',
+          codeWorkspace && 'cuib-shell--code',
           educatorWorkspace && '!grid-cols-1',
           !educatorWorkspace && sidebarCollapsed && 'cuib-shell--sidebar-collapsed',
         )}
@@ -97,15 +100,19 @@ function AppShellLayout() {
           </aside>
         )}
         <main className="cuib-main">
-          <AnimatePresence mode="wait">
-            <PageTransition key={location.pathname}>
-              <Outlet />
-            </PageTransition>
-          </AnimatePresence>
+          {codeWorkspace ? (
+            <Outlet />
+          ) : (
+            <AnimatePresence mode="wait">
+              <PageTransition key={location.pathname}>
+                <Outlet />
+              </PageTransition>
+            </AnimatePresence>
+          )}
         </main>
       </div>
 
-      {!educatorWorkspace && <MobileUpgradeFab />}
+      {!educatorWorkspace && !codeWorkspace && <MobileUpgradeFab />}
       <RememberUserPlace />
     </div>
   );

@@ -53,6 +53,7 @@ const Discover = lazyNamed(() => import('./components/Discover'), 'Discover');
 const BrowseCoursesRedirect = lazyNamed(() => import('./components/Discover'), 'BrowseCoursesRedirect');
 const CreatorsRedirect = lazyNamed(() => import('./components/Discover'), 'CreatorsRedirect');
 const AppShell = lazyNamed(() => import('./shell/AppShell'), 'AppShell');
+const CodeWorkspacePage = lazyNamed(() => import('./code/CodeWorkspacePage'), 'CodeWorkspacePage');
 
 class RouteErrorBoundary extends Component<{ children: ReactNode }, { message: string | null }> {
   state = { message: null as string | null };
@@ -149,6 +150,7 @@ export default function App() {
                   <Route path="/library" element={<Library />} />
                   <Route path="/my-courses" element={<MyCourses />} />
                   <Route path="/practice" element={<PracticePage />} />
+                  <Route path="/code" element={<CodeWorkspacePage />} />
                   <Route path="/notes" element={<NotesPage />} />
                   <Route path="/review" element={<ReviewPage />} />
                   {educatorRoutes()}

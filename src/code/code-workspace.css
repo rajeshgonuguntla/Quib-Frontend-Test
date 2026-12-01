@@ -1,0 +1,563 @@
+.code-workspace {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--display, Inter, system-ui, sans-serif);
+}
+
+.code-toolbar,
+.code-switcher {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 8px 16px 8px 28px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.code-switcher {
+  display: none;
+}
+
+.code-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.code-kicker {
+  margin: 0;
+  font-family: var(--mono, 'IBM Plex Mono', ui-monospace, monospace);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.code-toolbar-spacer {
+  flex: 1;
+}
+
+.code-toolbar-actions,
+.code-mode {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.code-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.code-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.code-btn-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.code-btn-ghost {
+  background: transparent;
+}
+
+.code-banner {
+  margin: 0;
+  padding: 8px 12px;
+  background: var(--fill);
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.code-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.code-workspace.is-files-open .code-body {
+  grid-template-columns: 240px minmax(0, 1fr);
+}
+
+.code-workspace.is-chat-open .code-body {
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+
+.code-workspace.is-files-open.is-chat-open .code-body {
+  grid-template-columns: 240px minmax(0, 1fr) 320px;
+}
+
+.code-files,
+.code-chat,
+.code-center {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.code-files {
+  border-right: 1px solid var(--border);
+}
+
+.code-chat {
+  border-left: 1px solid var(--border);
+}
+
+.code-center {
+  position: relative;
+}
+
+.code-scroll {
+  min-height: 0;
+  overflow: auto;
+  padding: 8px;
+}
+
+.code-section-label {
+  margin: 12px 8px 4px;
+  font-family: var(--mono, 'IBM Plex Mono', ui-monospace, monospace);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.code-file,
+.code-step,
+.code-template {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.code-file[aria-current='true'],
+.code-step[aria-current='step'] {
+  background: var(--fill);
+  color: var(--ink);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.code-file-meta,
+.code-step p,
+.code-muted {
+  margin: 2px 0 0;
+  color: var(--ink-faint);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.code-step {
+  margin-bottom: 4px;
+}
+
+.code-step strong {
+  display: block;
+  font-weight: 600;
+}
+
+.code-editor {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.code-editor-loading {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  height: 100%;
+  padding: 16px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.code-editor-loading p {
+  margin: 0;
+}
+
+.code-editor-loading-track {
+  height: 2px;
+  width: 160px;
+  overflow: hidden;
+  background: var(--border);
+}
+
+.code-editor-loading-track span {
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: var(--accent);
+}
+
+.code-output {
+  flex: 0 0 40%;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.code-output-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  color: var(--ink-faint);
+  font-family: var(--mono, 'IBM Plex Mono', ui-monospace, monospace);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.code-output iframe {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: #ffffff;
+}
+
+.code-output pre {
+  margin: 0;
+  padding: 8px 12px 12px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-family: var(--mono, 'IBM Plex Mono', ui-monospace, monospace);
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.code-stderr {
+  color: #ef4444;
+}
+
+.code-chat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.code-mode button {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.code-mode button:first-child {
+  border-radius: 8px 0 0 8px;
+}
+
+.code-mode button:last-child {
+  border-radius: 0 8px 8px 0;
+  margin-left: -1px;
+}
+
+.code-mode button[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.code-messages {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.code-message {
+  max-width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.code-message-user {
+  align-self: flex-end;
+  background: var(--fill);
+  color: var(--ink);
+}
+
+.code-message-assistant {
+  align-self: flex-start;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.code-diff {
+  margin-top: 8px;
+  max-height: 180px;
+  overflow: auto;
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--fill);
+  font-family: var(--mono, 'IBM Plex Mono', ui-monospace, monospace);
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre;
+}
+
+.code-diff-path {
+  margin: 8px 0 0;
+  font-family: var(--mono, 'IBM Plex Mono', ui-monospace, monospace);
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+.code-diff-add {
+  background: var(--accent-soft, #fff1e6);
+}
+
+.code-diff-remove {
+  background: color-mix(in srgb, #ef4444 12%, transparent);
+  color: #ef4444;
+}
+
+.code-proposal-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.code-composer {
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.code-composer textarea {
+  flex: 1;
+  min-height: 44px;
+  max-height: 120px;
+  resize: vertical;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+.code-gallery {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px 16px 32px;
+}
+
+.code-workspace.is-gallery .code-title {
+  font-size: 28px;
+  letter-spacing: -0.02em;
+}
+
+.code-gallery > p {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.code-gallery-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.code-template {
+  min-height: 120px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.code-template strong {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.code-template span {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.cuib-app .code-workspace .cuib-edge-toggle.code-edge-toggle {
+  top: 50%;
+  margin-top: -22px;
+}
+
+.cuib-app .code-workspace .cuib-edge-toggle.code-toggle-files {
+  left: 8px;
+  right: auto;
+  transform: none;
+}
+
+.cuib-app .code-workspace.is-files-open .cuib-edge-toggle.code-toggle-files {
+  left: 0;
+  transform: translateX(-50%);
+}
+
+.cuib-app .code-workspace .cuib-edge-toggle.code-toggle-chat {
+  right: 8px;
+  transform: none;
+}
+
+.cuib-app .code-workspace.is-chat-open .cuib-edge-toggle.code-toggle-chat {
+  right: 0;
+  transform: translateX(50%);
+}
+
+@media (min-width: 768px) {
+  .code-composer textarea {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 767px) {
+  .code-workspace .code-body,
+  .code-workspace.is-files-open .code-body,
+  .code-workspace.is-chat-open .code-body,
+  .code-workspace.is-files-open.is-chat-open .code-body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .code-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+  }
+
+  .code-toolbar > div:first-child {
+    flex: 1 1 100%;
+  }
+
+  .code-toolbar-spacer {
+    display: none;
+  }
+
+  .code-toolbar-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .code-title {
+    font-size: 18px;
+  }
+
+  .code-switcher {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    padding: 0;
+  }
+
+  .code-switcher button {
+    min-height: 44px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--ink-soft);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .code-switcher button[aria-pressed='true'] {
+    color: var(--ink);
+    border-bottom-color: var(--accent);
+  }
+
+  .code-files,
+  .code-center,
+  .code-chat {
+    display: none;
+    flex: 1;
+  }
+
+  .code-workspace[data-panel='files'] .code-files,
+  .code-workspace[data-panel='editor'] .code-center,
+  .code-workspace[data-panel='output'] .code-center,
+  .code-workspace[data-panel='chat'] .code-chat {
+    display: flex;
+  }
+
+  .code-workspace[data-panel='editor'] .code-output,
+  .code-workspace[data-panel='output'] .code-editor {
+    display: none;
+  }
+
+  .code-workspace[data-panel='output'] .code-output {
+    flex: 1;
+    border-top: 0;
+  }
+
+  .cuib-app .code-workspace .cuib-edge-toggle.code-edge-toggle {
+    display: none;
+  }
+
+  .code-mode button {
+    min-height: 44px;
+    padding: 0 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .code-editor-loading-track span {
+    width: 100%;
+  }
+}

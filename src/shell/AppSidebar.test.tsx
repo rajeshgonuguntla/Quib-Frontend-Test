@@ -38,7 +38,7 @@ describe('profile based nav', () => {
 
   it('keeps a learner on Home through Progress', () => {
     renderSidebar();
-    expect(navIds()).toEqual(['home', 'my-courses', 'practice', 'notes', 'review', 'progress']);
+    expect(navIds()).toEqual(['home', 'my-courses', 'practice', 'build', 'notes', 'review', 'progress']);
     expect(screen.getByRole('button', { name: 'Account menu' })).toBeInTheDocument();
     expect(screen.getByText('Free plan')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Upgrade' })).toBeInTheDocument();
@@ -49,7 +49,7 @@ describe('profile based nav', () => {
   it('keeps a missing role on the learner rail', () => {
     profileState.role = undefined;
     renderSidebar();
-    expect(navIds()).toEqual(['home', 'my-courses', 'practice', 'notes', 'review', 'progress']);
+    expect(navIds()).toEqual(['home', 'my-courses', 'practice', 'build', 'notes', 'review', 'progress']);
   });
 
   it('gives an educator the creator rail', () => {

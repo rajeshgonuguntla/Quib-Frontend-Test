@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import {
   BookMarked,
   BookOpen,
+  Code2,
   GraduationCap,
   Home,
   LineChart,
@@ -33,6 +34,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { id: 'home', label: 'Home', path: '/dashboard', icon: <Home size={17} /> },
       { id: 'my-courses', label: 'My courses', path: '/my-courses', icon: <BookOpen size={17} /> },
       { id: 'practice', label: 'Practice', path: '/practice', icon: <PenLine size={17} /> },
+      { id: 'build', label: 'Build', path: '/code', icon: <Code2 size={17} /> },
       { id: 'notes', label: 'Notes', path: '/notes', icon: <Notebook size={17} /> },
       { id: 'review', label: 'Review', path: '/review', icon: <ListChecks size={17} /> },
       { id: 'progress', label: 'Progress', path: '/library?tab=all', icon: <LineChart size={17} /> },
@@ -82,6 +84,7 @@ export function isNavItemActive(pathname: string, _search: string, id: string, p
       || pathname.startsWith('/playlist-setup')
     );
   }
+  if (id === 'build') return pathname === '/code' || pathname.startsWith('/code/');
   if (id === 'notes') return pathname.startsWith('/notes');
   if (id === 'review') return pathname.startsWith('/review') || pathname.startsWith('/results');
   if (id === 'progress') {
@@ -115,6 +118,7 @@ const ROUTE_META: Record<string, RouteMeta> = {
   '/creators': { title: 'Discover', section: 'Catalog', parent: { label: 'Home', path: '/dashboard' } },
   '/my-courses': { title: 'My courses', section: 'Learn', parent: { label: 'Home', path: '/dashboard' } },
   '/practice': { title: 'Practice', section: 'Learn', parent: { label: 'Home', path: '/dashboard' } },
+  '/code': { title: 'Build', section: 'Learn', parent: { label: 'Home', path: '/dashboard' } },
   '/notes': { title: 'Notes', section: 'Learn', parent: { label: 'Home', path: '/dashboard' } },
   '/review': { title: 'Review', section: 'Learn', parent: { label: 'Home', path: '/dashboard' } },
   '/library': { title: 'Progress', section: 'Library', parent: { label: 'Home', path: '/dashboard' } },

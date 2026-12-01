@@ -83,6 +83,8 @@ export const test = base.extend({
       if (/Failed to load resource: the server responded with a status of [45]\d\d/.test(m.text())) return;
       // Google's sign-in script logs this on localhost. It is not an app error.
       if (/GSI_LOGGER/.test(m.text())) return;
+      // Firefox reports a failed Google Fonts fetch as a console error. The face is optional.
+      if (/downloadable font: download failed/i.test(m.text())) return;
       errors.push(m.text());
     });
     if (!isRef) await mockSession(page);

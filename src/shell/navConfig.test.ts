@@ -5,22 +5,25 @@ const learnerIds = NAV_GROUPS[0]!.items.map((item) => item.id);
 
 describe('learner left nav', () => {
   it('lists Home through Progress in order', () => {
-    expect(learnerIds.slice(0, 6)).toEqual([
+    expect(learnerIds.slice(0, 7)).toEqual([
       'home',
       'my-courses',
       'practice',
+      'build',
       'notes',
       'review',
       'progress',
     ]);
-    expect(NAV_GROUPS[0]!.items.slice(0, 6).map((item) => item.label)).toEqual([
+    expect(NAV_GROUPS[0]!.items.slice(0, 7).map((item) => item.label)).toEqual([
       'Home',
       'My courses',
       'Practice',
+      'Build',
       'Notes',
       'Review',
       'Progress',
     ]);
+    expect(NAV_GROUPS[0]!.items.find((item) => item.id === 'build')?.path).toBe('/code');
   });
 
   it('does not put Browse, Creators, or Cubit Studio in the learner rail', () => {
@@ -38,6 +41,9 @@ describe('learner left nav', () => {
     expect(isNavItemActive('/my-courses', '', 'my-courses', '/my-courses')).toBe(true);
     expect(isNavItemActive('/course-details/abc', '', 'my-courses', '/my-courses')).toBe(true);
     expect(isNavItemActive('/practice', '', 'practice', '/practice')).toBe(true);
+    expect(isNavItemActive('/code', '', 'build', '/code')).toBe(true);
+    expect(isNavItemActive('/coder', '', 'build', '/code')).toBe(false);
+    expect(getRouteMeta('/code').title).toBe('Build');
     expect(isNavItemActive('/quiz-setup/1', '', 'practice', '/practice')).toBe(true);
     expect(isNavItemActive('/notes', '', 'notes', '/notes')).toBe(true);
     expect(isNavItemActive('/review', '', 'review', '/review')).toBe(true);

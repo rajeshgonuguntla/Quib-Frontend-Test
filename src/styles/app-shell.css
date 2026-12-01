@@ -694,3 +694,42 @@
 @media (prefers-reduced-motion: reduce) {
   .module-kicker-track { transition: none; }
 }
+
+/* /code fills the shell so the editor, preview, and Cubie chat share one viewport. */
+.cuib-app.cuib-app--code {
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.cuib-app.cuib-app--code .cuib-topnav {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.cuib-app.cuib-app--code .cuib-shell {
+  flex: 1 1 auto;
+  min-height: 0;
+  align-items: stretch;
+  grid-template-rows: minmax(0, 1fr);
+  padding: 0;
+  gap: 0;
+}
+
+.cuib-app.cuib-app--code .cuib-sidebar {
+  position: relative;
+  top: auto;
+  height: auto;
+  max-height: none;
+  align-self: stretch;
+  padding: 12px 12px 16px 16px;
+}
+
+.cuib-app.cuib-app--code .cuib-main {
+  position: relative;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  gap: 0;
+}
